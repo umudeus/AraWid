@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="14dp">
+    <Button android:id="@+id/btnUpdateListPhoto" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/update_directory_photo" />
+    <TextView android:id="@+id/tvListStatus" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="4dp" android:layout_marginBottom="10dp" android:text="Liste fotoğrafı: Henüz seçilmedi" android:textSize="12sp" />
+    <Button android:id="@+id/btnPickFromContacts" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/pick_from_contacts" />
+    <EditText android:id="@+id/etName" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:hint="@string/hint_name" android:inputType="textPersonName" />
+    <EditText android:id="@+id/etExtCode" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:hint="@string/hint_ext" android:inputType="number" android:maxLength="6" />
+    <EditText android:id="@+id/etMobile" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:hint="@string/hint_mobile" android:inputType="phone" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="WhatsApp SIM:" android:textStyle="bold" />
+        <RadioGroup android:id="@+id/rgSimSlot" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:layout_weight="1" android:orientation="horizontal">
+            <RadioButton android:id="@+id/rbSim1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checked="true" android:text="SIM 1" />
+            <RadioButton android:id="@+id/rbSim2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:text="SIM 2" />
+        </RadioGroup>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="horizontal">
+        <Button android:id="@+id/btnPickContactPhoto" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/pick_photo" />
+        <Button android:id="@+id/btnClearForm" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="@string/clear_form" />
+        <Button android:id="@+id/btnSaveContact" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_weight="1" android:text="@string/save_contact" />
+    </LinearLayout>
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvContacts" android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginTop="10dp" android:layout_weight="1" />
+</LinearLayout>

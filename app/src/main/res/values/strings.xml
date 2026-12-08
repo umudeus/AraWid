@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Hızlı Arama</string>
+    <string name="widget_title">Hızlı Arama</string>
+    <string name="open_directory_photo">Liste Fotoğrafı</string>
+    <string name="update_directory_photo">Güncel Liste Fotoğrafı Seç / Çek</string>
+    <string name="pick_from_contacts">Rehberden Seç</string>
+    <string name="pick_photo">Fotoğraf Seç</string>
+    <string name="save_contact">Kaydet / Güncelle</string>
+    <string name="clear_form">Temizle</string>
+    <string name="hint_name">Ad Soyad / Görev</string>
+    <string name="hint_ext">4 Haneli Kod (varsa)</string>
+    <string name="hint_mobile">Cep Telefonu (kod yoksa / WA)</string>
+</resources>
