@@ -22,15 +22,7 @@ data class ContactItem(
         }
     }
 
-    fun widgetSubtitle(): String {
-        val ext = extCode.trim()
-        val mob = mobile.trim()
-        return when {
-            ext.isNotEmpty() && mob.isNotEmpty() -> "$ext · $mob"
-            ext.isNotEmpty() -> ext
-            else -> mob
-        }
-    }
+    fun widgetSubtitle(): String = mobile.trim()
 
     fun dialModeLabel(): String {
         val sub = widgetSubtitle()
