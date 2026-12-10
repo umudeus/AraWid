@@ -57,9 +57,14 @@ class MainActivity : AppCompatActivity() {
         if (result.resultCode == RESULT_OK) result.data?.data?.let { readContactFromUri(it) }
     }
 
+    override fun onResume() { super.onResume(); HizliAramaWidget.refreshAllWidgets(this) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        if (androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.CALL_PHONE) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            androidx.core.app.ActivityCompat.requestPermissions(this, arrayOf(android.Manifest.permission.CALL_PHONE), 101)
+        }
         tvListStatus = findViewById(R.id.tvListStatus); etName = findViewById(R.id.etName)
         etExtCode = findViewById(R.id.etExtCode); etMobile = findViewById(R.id.etMobile)
         rbSim1 = findViewById(R.id.rbSim1); rbSim2 = findViewById(R.id.rbSim2); rvContacts = findViewById(R.id.rvContacts)

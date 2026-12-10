@@ -58,7 +58,9 @@ class HizliAramaWidget : AppWidgetProvider() {
                 } else row.setViewVisibility(R.id.ivAvatar, View.GONE)
 
                 val targetNumber = contact.dialNumber()
-                val callIntent = if (targetNumber.isNotEmpty()) Intent(Intent.ACTION_DIAL, Uri.parse("tel:${Uri.encode(targetNumber)}")) else Intent(context, MainActivity::class.java)
+                val hasCallPerm = androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.CALL_PHONE) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                val callAction = if (hasCallPerm) Intent.ACTION_CALL else Intent.ACTION_DIAL
+                val callIntent = if (targetNumber.isNotEmpty()) Intent(callAction, Uri.parse("tel:${Uri.encode(targetNumber)}")) else Intent(context, MainActivity::class.java)
                 row.setOnClickPendingIntent(R.id.callCard, PendingIntent.getActivity(context, appWidgetId * 10000 + index * 10 + 1, callIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
 
                 val waPromptIntent = Intent(context, WhatsappSimPromptActivity::class.java).apply {
