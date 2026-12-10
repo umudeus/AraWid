@@ -47,6 +47,13 @@ class HizliAramaWidget : AppWidgetProvider() {
             ContactStore.getContacts(context).forEachIndexed { index, contact ->
                 val row = RemoteViews(context.packageName, R.layout.widget_row)
                 row.setTextViewText(R.id.tvName, contact.name)
+                val extCode = contact.extCode.trim()
+                if (extCode.isNotEmpty()) {
+                    row.setViewVisibility(R.id.tvExtWatermark, View.VISIBLE)
+                    row.setTextViewText(R.id.tvExtWatermark, extCode)
+                } else {
+                    row.setViewVisibility(R.id.tvExtWatermark, View.GONE)
+                }
                 val subtitle = contact.widgetSubtitle()
                 if (subtitle.isNotBlank()) {
                     row.setViewVisibility(R.id.tvTargetInfo, View.VISIBLE)
