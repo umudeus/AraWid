@@ -38,6 +38,8 @@ class HizliAramaWidget : AppWidgetProvider() {
 
         fun updateSingleWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int) {
             val views = RemoteViews(context.packageName, R.layout.widget_layout)
+            val settingsIntent = Intent(context, MainActivity::class.java).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
+            views.setOnClickPendingIntent(R.id.btnSettings, PendingIntent.getActivity(context, appWidgetId + 9000, settingsIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
             views.setOnClickPendingIntent(R.id.btnDahiliPhoto, PendingIntent.getActivity(context, appWidgetId + 9001, buildPhotoIntent(context, ContactStore.getDahiliPhotoFile(context)), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
             views.setOnClickPendingIntent(R.id.btnSirketPhoto, PendingIntent.getActivity(context, appWidgetId + 9002, buildPhotoIntent(context, ContactStore.getSirketPhotoFile(context)), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
             views.removeAllViews(R.id.contactsContainer)
@@ -68,7 +70,7 @@ class HizliAramaWidget : AppWidgetProvider() {
                     putExtra(WhatsappSimPromptActivity.EXTRA_WHATSAPP_PHONE, contact.whatsappPhoneDigits())
                     putExtra(WhatsappSimPromptActivity.EXTRA_PREFERRED_SIM, contact.whatsappSimSlot)
                     data = Uri.parse("hizliarama://wa/${contact.id}/${contact.whatsappSimSlot}")
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
                 }
                 row.setOnClickPendingIntent(R.id.btnWhatsappAction, PendingIntent.getActivity(context, appWidgetId * 10000 + index * 10 + contact.whatsappSimSlot + 2, waPromptIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
                 views.addView(R.id.contactsContainer, row)

@@ -14,7 +14,7 @@ class WhatsappSimPromptActivity : AppCompatActivity() {
         val preferredSim = intent.getIntExtra(EXTRA_PREFERRED_SIM, 1)
         if (phoneDigits.isEmpty()) {
             Toast.makeText(this, "WhatsApp için cep numarası girilmemiş", Toast.LENGTH_SHORT).show()
-            finish()
+            finishAndRemoveTask()
             return
         }
         val waUri = Uri.parse("https://wa.me/$phoneDigits")
@@ -28,7 +28,7 @@ class WhatsappSimPromptActivity : AppCompatActivity() {
         } catch (_: Exception) {
             startActivity(Intent.createChooser(Intent(Intent.ACTION_VIEW, waUri), "WhatsApp seç"))
         }
-        finish()
+        finishAndRemoveTask()
     }
 
     private fun isInstalled(pkg: String): Boolean = try {
