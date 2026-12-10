@@ -22,10 +22,19 @@ data class ContactItem(
         }
     }
 
-    fun dialModeLabel(): String {
+    fun widgetSubtitle(): String {
         val ext = extCode.trim()
-        val callPart = if (ext.isNotEmpty()) "Dahili: $ext" else "Cep: ${mobile.trim()}"
-        return "$callPart · WA: SIM$whatsappSimSlot"
+        val mob = mobile.trim()
+        return when {
+            ext.isNotEmpty() && mob.isNotEmpty() -> "$ext · $mob"
+            ext.isNotEmpty() -> ext
+            else -> mob
+        }
+    }
+
+    fun dialModeLabel(): String {
+        val sub = widgetSubtitle()
+        return if (sub.isNotEmpty()) "$sub · WA: SIM$whatsappSimSlot" else "WA: SIM$whatsappSimSlot"
     }
 
     fun toJson(): JSONObject = JSONObject().apply {

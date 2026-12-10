@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="14dp">
-    <Button android:id="@+id/btnUpdateListPhoto" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/update_directory_photo" />
-    <TextView android:id="@+id/tvListStatus" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="4dp" android:layout_marginBottom="10dp" android:text="Liste fotoğrafı: Henüz seçilmedi" android:textSize="12sp" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="14dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <Button android:id="@+id/btnUpdateDahiliPhoto" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Dahili Foto" />
+        <Button android:id="@+id/btnUpdateSirketPhoto" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_weight="1" android:text="Şirket Hatları Foto" />
+    </LinearLayout>
+    <TextView android:id="@+id/tvListStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:layout_marginBottom="10dp" android:text="Dahili: Yok · Şirket hatları: Yok" android:textSize="12sp" />
     <Button android:id="@+id/btnPickFromContacts" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/pick_from_contacts" />
     <EditText android:id="@+id/etName" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:hint="@string/hint_name" android:inputType="textPersonName" />
     <EditText android:id="@+id/etExtCode" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:hint="@string/hint_ext" android:inputType="number" android:maxLength="6" />

@@ -8,110 +8,69 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.FileProvider
+import java.io.File
 
 class HizliAramaWidget : AppWidgetProvider() {
-    override fun onUpdate(
-        context: Context,
-        appWidgetManager: AppWidgetManager,
-        appWidgetIds: IntArray
-    ) {
-        for (appWidgetId in appWidgetIds) {
-            updateSingleWidget(context, appWidgetManager, appWidgetId)
-        }
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        for (appWidgetId in appWidgetIds) updateSingleWidget(context, appWidgetManager, appWidgetId)
     }
 
     companion object {
         fun refreshAllWidgets(context: Context) {
             val mgr = AppWidgetManager.getInstance(context)
-            val ids = mgr.getAppWidgetIds(ComponentName(context, HizliAramaWidget::class.java))
-            for (id in ids) {
+            for (id in mgr.getAppWidgetIds(ComponentName(context, HizliAramaWidget::class.java))) {
                 updateSingleWidget(context, mgr, id)
             }
         }
 
-        fun updateSingleWidget(
-            context: Context,
-            appWidgetManager: AppWidgetManager,
-            appWidgetId: Int
-        ) {
-            val views = RemoteViews(context.packageName, R.layout.widget_layout)
-            val photoFile = ContactStore.getDirectoryPhotoFile(context)
-
-            val listIntent = if (photoFile.exists() && photoFile.length() > 0L) {
-                val uri: Uri = FileProvider.getUriForFile(
-                    context,
-                    "${context.packageName}.fileprovider",
-                    photoFile
-                )
+        private fun buildPhotoIntent(context: Context, photoFile: File): Intent {
+            return if (photoFile.exists() && photoFile.length() > 0L) {
+                val uri: Uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", photoFile)
                 Intent(Intent.ACTION_VIEW).apply {
                     setDataAndType(uri, "image/*")
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
-            } else {
-                Intent(context, MainActivity::class.java)
-            }
+            } else Intent(context, MainActivity::class.java)
+        }
 
-            views.setOnClickPendingIntent(
-                R.id.btnOpenListPhoto,
-                PendingIntent.getActivity(
-                    context,
-                    appWidgetId + 9000,
-                    listIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                )
-            )
-
+        fun updateSingleWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int) {
+            val views = RemoteViews(context.packageName, R.layout.widget_layout)
+            views.setOnClickPendingIntent(R.id.btnDahiliPhoto, PendingIntent.getActivity(context, appWidgetId + 9001, buildPhotoIntent(context, ContactStore.getDahiliPhotoFile(context)), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+            views.setOnClickPendingIntent(R.id.btnSirketPhoto, PendingIntent.getActivity(context, appWidgetId + 9002, buildPhotoIntent(context, ContactStore.getSirketPhotoFile(context)), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
             views.removeAllViews(R.id.contactsContainer)
-            val contacts = ContactStore.getContacts(context)
-            contacts.forEachIndexed { index, contact ->
+
+            ContactStore.getContacts(context).forEachIndexed { index, contact ->
                 val row = RemoteViews(context.packageName, R.layout.widget_row)
                 row.setTextViewText(R.id.tvName, contact.name)
-                row.setTextViewText(R.id.tvTargetInfo, contact.dialModeLabel())
+                val subtitle = contact.widgetSubtitle()
+                if (subtitle.isNotBlank()) {
+                    row.setViewVisibility(R.id.tvTargetInfo, View.VISIBLE)
+                    row.setTextViewText(R.id.tvTargetInfo, subtitle)
+                } else row.setViewVisibility(R.id.tvTargetInfo, View.GONE)
 
                 val bmp = contact.photoPath?.takeIf { it.isNotBlank() }?.let { BitmapFactory.decodeFile(it) }
                 if (bmp != null) {
+                    row.setViewVisibility(R.id.ivAvatar, View.VISIBLE)
                     row.setImageViewBitmap(R.id.ivAvatar, bmp)
-                } else {
-                    row.setImageViewResource(R.id.ivAvatar, R.drawable.ic_launcher_foreground)
-                }
+                } else row.setViewVisibility(R.id.ivAvatar, View.GONE)
 
                 val targetNumber = contact.dialNumber()
-                val callIntent = if (targetNumber.isNotEmpty()) {
-                    Intent(Intent.ACTION_DIAL, Uri.parse("tel:${Uri.encode(targetNumber)}"))
-                } else {
-                    Intent(context, MainActivity::class.java)
-                }
-                row.setOnClickPendingIntent(
-                    R.id.btnCallAction,
-                    PendingIntent.getActivity(
-                        context,
-                        appWidgetId * 1000 + index * 2 + 1,
-                        callIntent,
-                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                    )
-                )
+                val callIntent = if (targetNumber.isNotEmpty()) Intent(Intent.ACTION_DIAL, Uri.parse("tel:${Uri.encode(targetNumber)}")) else Intent(context, MainActivity::class.java)
+                row.setOnClickPendingIntent(R.id.callCard, PendingIntent.getActivity(context, appWidgetId * 10000 + index * 10 + 1, callIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
 
                 val waPromptIntent = Intent(context, WhatsappSimPromptActivity::class.java).apply {
                     putExtra(WhatsappSimPromptActivity.EXTRA_CONTACT_NAME, contact.name)
                     putExtra(WhatsappSimPromptActivity.EXTRA_WHATSAPP_PHONE, contact.whatsappPhoneDigits())
                     putExtra(WhatsappSimPromptActivity.EXTRA_PREFERRED_SIM, contact.whatsappSimSlot)
+                    data = Uri.parse("hizliarama://wa/${contact.id}/${contact.whatsappSimSlot}")
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 }
-                row.setOnClickPendingIntent(
-                    R.id.btnWhatsappAction,
-                    PendingIntent.getActivity(
-                        context,
-                        appWidgetId * 1000 + index * 2 + 2,
-                        waPromptIntent,
-                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                    )
-                )
-
+                row.setOnClickPendingIntent(R.id.btnWhatsappAction, PendingIntent.getActivity(context, appWidgetId * 10000 + index * 10 + contact.whatsappSimSlot + 2, waPromptIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
                 views.addView(R.id.contactsContainer, row)
             }
-
             appWidgetManager.updateAppWidget(appWidgetId, views)
         }
     }
