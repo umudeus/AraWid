@@ -4,7 +4,6 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.widget.*
@@ -12,20 +11,22 @@ import androidx.appcompat.app.AppCompatActivity
 
 class StyleEditorActivity : AppCompatActivity() {
     private lateinit var style: WidgetStyle
-    private var activeTab = 2
+    private var activeTab = 3
     private lateinit var prevName: TextView
     private lateinit var prevSub: TextView
     private lateinit var prevWm: TextView
+    private lateinit var prevCall: ImageView
+    private lateinit var prevWa: ImageView
     private lateinit var controlsBox: LinearLayout
     private val tabBtns = mutableListOf<Button>()
     private val palette = listOf(0xFFFFFF, 0xE2E8F0, 0x93C5FD, 0x080D14, 0xFDE047, 0x4ADE80, 0xF87171, 0xFB923C)
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-    private fun pill(hex: String) = GradientDrawable().apply { setColor(Color.parseColor(hex)); cornerRadius = dp(12).toFloat() }
+    private fun pill(hex: String) = GradientDrawable().apply { setColor(Color.parseColor(hex)); cornerRadius = dp(10).toFloat() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         style = WidgetStyle.load(this)
-        val root = LinearLayout(this).apply { orientation = 1; setBackgroundColor(Color.parseColor("#0F172A")); setPadding(dp(16), dp(36), dp(16), dp(16)) }
+        val root = LinearLayout(this).apply { orientation = 1; setBackgroundColor(Color.parseColor("#0F172A")); setPadding(dp(14), dp(36), dp(14), dp(14)) }
         root.addView(TextView(this).apply { text = "Widget Görünüm Editörü"; setTextColor(Color.WHITE); setTextSize(2, 20f); setTypeface(null, Typeface.BOLD); setPadding(0,0,0,dp(12)) })
 
         val prevRow = LinearLayout(this).apply { orientation = 0; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(8), 0, dp(16)) }
@@ -38,14 +39,14 @@ class StyleEditorActivity : AppCompatActivity() {
         prevName = TextView(this).apply { text = "Ömer / Satınalma"; maxLines = 1; setTypeface(null, Typeface.BOLD) }
         prevSub = TextView(this).apply { text = "05309694537"; maxLines = 1 }
         col.addView(prevName); col.addView(prevSub); fg.addView(col)
-        fg.addView(ImageView(this).apply { layoutParams = LinearLayout.LayoutParams(dp(22), dp(22)).apply { marginStart = dp(8) }; setImageResource(R.drawable.ic_call_glass) })
-        card.addView(fg); prevRow.addView(card)
-        prevRow.addView(ImageView(this).apply { layoutParams = LinearLayout.LayoutParams(dp(58), dp(58)).apply { marginStart = dp(8) }; setBackgroundResource(R.drawable.widget_wa_bg); setPadding(dp(14),dp(14),dp(14),dp(14)); setImageResource(R.drawable.ic_whatsapp_glass) })
-        root.addView(prevRow)
+        prevCall = ImageView(this).apply { layoutParams = LinearLayout.LayoutParams(dp(22), dp(22)).apply { marginStart = dp(8) }; setImageResource(R.drawable.ic_call_glass) }
+        fg.addView(prevCall); card.addView(fg); prevRow.addView(card)
+        prevWa = ImageView(this).apply { layoutParams = LinearLayout.LayoutParams(dp(58), dp(58)).apply { marginStart = dp(8) }; setBackgroundResource(R.drawable.widget_wa_bg); scaleType = ImageView.ScaleType.FIT_CENTER; setImageResource(R.drawable.ic_whatsapp_glass) }
+        prevRow.addView(prevWa); root.addView(prevRow)
 
         val tabs = LinearLayout(this).apply { orientation = 0; setPadding(0,0,0,dp(12)) }
-        listOf("İsim", "Uzun No", "Filigran").forEachIndexed { i, t ->
-            val b = Button(this).apply { text = t; isAllCaps = false; layoutParams = LinearLayout.LayoutParams(0, dp(40), 1f).apply { if (i>0) marginStart = dp(6) }; setOnClickListener { activeTab = i; updateTabs(); rebuildControls() } }
+        listOf("İsim", "No", "Filigran", "Ahize", "WP").forEachIndexed { i, t ->
+            val b = Button(this).apply { text = t; isAllCaps = false; setTextSize(2, 12f); setPadding(0,0,0,0); layoutParams = LinearLayout.LayoutParams(0, dp(38), 1f).apply { if (i>0) marginStart = dp(4) }; setOnClickListener { activeTab = i; updateTabs(); rebuildControls() } }
             tabBtns.add(b); tabs.addView(b)
         }
         root.addView(tabs)
@@ -59,6 +60,14 @@ class StyleEditorActivity : AppCompatActivity() {
         root.addView(bot); setContentView(root); updateTabs(); rebuildControls(); applyPreview()
     }
     private fun updateTabs() = tabBtns.forEachIndexed { i, b -> b.background = pill(if (i == activeTab) "#2563EB" else "#1E293B"); b.setTextColor(Color.WHITE) }
+
+    private fun addSwitch(lbl: String, cur: Boolean, fn: (Boolean) -> Unit) {
+        val sw = Switch(this).apply {
+            text = lbl; isChecked = cur; setTextColor(Color.WHITE); setTextSize(2, 14f); setPadding(0, dp(8), 0, dp(8))
+            setOnCheckedChangeListener { _, checked -> fn(checked); applyPreview() }
+        }
+        controlsBox.addView(sw)
+    }
 
     private fun addSlider(lbl: String, min: Int, max: Int, cur: Int, u: String, fn: (Int) -> Unit) {
         val tv = TextView(this).apply { text = "$lbl: $cur $u"; setTextColor(Color.parseColor("#CBD5E1")); setTextSize(2, 13f); setPadding(0, dp(8), 0, dp(2)) }
@@ -110,6 +119,18 @@ class StyleEditorActivity : AppCompatActivity() {
                 addSlider("Dikey Konum", -45, 25, style.wmMarginBottom, "dp") { style.wmMarginBottom = it }
                 addColors(style.wmColor) { style.wmColor = it }
             }
+            3 -> {
+                addSwitch("Ahize Simgesini Göster", style.callShow) { style.callShow = it }
+                addSlider("Ahize Boyutu", 12, 36, style.callSize, "dp") { style.callSize = it }
+                addSlider("Opaklık", 10, 100, style.callAlpha * 100 / 255, "%") { style.callAlpha = it * 255 / 100 }
+                addColors(style.callColor) { style.callColor = it }
+            }
+            4 -> {
+                addSwitch("WhatsApp Butonunu Göster", style.waShow) { style.waShow = it }
+                addSlider("İkon Boyutu", 16, 44, style.waSize, "dp") { style.waSize = it }
+                addSlider("Opaklık", 10, 100, style.waAlpha * 100 / 255, "%") { style.waAlpha = it * 255 / 100 }
+                addColors(style.waColor) { style.waColor = it }
+            }
         }
     }
 
@@ -118,5 +139,14 @@ class StyleEditorActivity : AppCompatActivity() {
         prevSub.setTextSize(2, style.subSize); prevSub.setTextColor(style.argb(style.subColor, style.subAlpha)); prevSub.setPadding(dp(style.subPadStart), dp(style.subPadTop), 0, 0)
         prevWm.setTextSize(2, style.wmSize); prevWm.setTextColor(style.argb(style.wmColor, style.wmAlpha)); prevWm.setPadding(0, 0, dp(style.wmPadEnd), 0)
         val lp = prevWm.layoutParams as FrameLayout.LayoutParams; lp.bottomMargin = dp(style.wmMarginBottom); prevWm.layoutParams = lp
+
+        prevCall.visibility = if (style.callShow) View.VISIBLE else View.GONE
+        prevCall.setColorFilter(style.argb(style.callColor, style.callAlpha))
+        prevCall.layoutParams = (prevCall.layoutParams as LinearLayout.LayoutParams).apply { width = dp(style.callSize); height = dp(style.callSize) }
+
+        prevWa.visibility = if (style.waShow) View.VISIBLE else View.GONE
+        prevWa.setColorFilter(style.argb(style.waColor, style.waAlpha))
+        val wp = dp(((58 - style.waSize) / 2).coerceAtLeast(4))
+        prevWa.setPadding(wp, wp, wp, wp)
     }
 }

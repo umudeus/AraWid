@@ -55,6 +55,16 @@ class HizliAramaWidget : AppWidgetProvider() {
                 row.setTextViewTextSize(R.id.tvExtWatermark, 2, st.wmSize); row.setTextColor(R.id.tvExtWatermark, st.argb(st.wmColor, st.wmAlpha))
                 row.setViewPadding(R.id.tvExtWatermark, 0, 0, (st.wmPadEnd*d).toInt(), 0)
                 if (android.os.Build.VERSION.SDK_INT >= 31) row.setViewLayoutMargin(R.id.tvExtWatermark, RemoteViews.MARGIN_BOTTOM, st.wmMarginBottom.toFloat(), 1)
+                row.setViewVisibility(R.id.ivCallIcon, if (st.callShow) View.VISIBLE else View.GONE)
+                row.setInt(R.id.ivCallIcon, "setColorFilter", st.argb(st.callColor, st.callAlpha))
+                if (android.os.Build.VERSION.SDK_INT >= 31) {
+                    row.setViewLayoutWidth(R.id.ivCallIcon, st.callSize.toFloat(), 1)
+                    row.setViewLayoutHeight(R.id.ivCallIcon, st.callSize.toFloat(), 1)
+                }
+                row.setViewVisibility(R.id.btnWhatsappAction, if (st.waShow) View.VISIBLE else View.GONE)
+                row.setInt(R.id.btnWhatsappAction, "setColorFilter", st.argb(st.waColor, st.waAlpha))
+                val wp = (((58 - st.waSize) / 2).coerceAtLeast(4) * d).toInt()
+                row.setViewPadding(R.id.btnWhatsappAction, wp, wp, wp, wp)
                 val extCode = contact.extCode.trim()
                 if (extCode.isNotEmpty()) {
                     row.setViewVisibility(R.id.tvExtWatermark, View.VISIBLE)
