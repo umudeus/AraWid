@@ -62,6 +62,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        applyProDarkUx()
         val edBtn = android.widget.Button(this).apply {
             text = "🎨 Editör"; isAllCaps = false; setTextColor(android.graphics.Color.WHITE)
             background = android.graphics.drawable.GradientDrawable().apply { setColor(android.graphics.Color.parseColor("#2563EB")); cornerRadius = 24f * resources.displayMetrics.density }
@@ -167,4 +168,42 @@ class MainActivity : AppCompatActivity() {
         }
         override fun getItemCount(): Int = items.size
     }
+
+    private fun applyProDarkUx() {
+        window.statusBarColor = android.graphics.Color.parseColor("#0B1120")
+        val d = resources.displayMetrics.density
+        fun bg(hex: String, r: Int, st: String? = null) = android.graphics.drawable.GradientDrawable().apply {
+            setColor(android.graphics.Color.parseColor(hex)); cornerRadius = r * d
+            if (st != null) setStroke((1 * d).toInt(), android.graphics.Color.parseColor(st))
+        }
+        fun styleTree(v: android.view.View) {
+            when (v) {
+                is android.widget.EditText -> {
+                    v.setTextColor(android.graphics.Color.WHITE)
+                    v.setHintTextColor(android.graphics.Color.parseColor("#64748B"))
+                    v.background = bg("#111827", 12, "#1E293B")
+                    val p = (12 * d).toInt(); v.setPadding(p, p, p, p)
+                }
+                is android.widget.Button -> {
+                    v.isAllCaps = false
+                    v.setTextColor(android.graphics.Color.WHITE)
+                    if (v.text.toString().contains("Sil", true)) v.background = bg("#7F1D1D", 12)
+                    else if (v.text.toString().contains("Editör", true)) v.background = bg("#2563EB", 24)
+                    else v.background = bg("#1E293B", 12, "#334155")
+                }
+                is android.widget.TextView -> {
+                    if (v.currentTextColor == android.graphics.Color.BLACK || v.currentTextColor == -1979711488) {
+                        v.setTextColor(android.graphics.Color.parseColor("#E2E8F0"))
+                    }
+                }
+                is android.view.ViewGroup -> {
+                    for (i in 0 until v.childCount) styleTree(v.getChildAt(i))
+                }
+            }
+        }
+        val root = findViewById<android.view.ViewGroup>(android.R.id.content).getChildAt(0)
+        root?.setBackgroundColor(android.graphics.Color.parseColor("#0B1120"))
+        if (root != null) styleTree(root)
+    }
+
 }

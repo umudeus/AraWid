@@ -11,25 +11,41 @@ import androidx.appcompat.app.AppCompatActivity
 
 class StyleEditorActivity : AppCompatActivity() {
     private lateinit var style: WidgetStyle
-    private var activeTab = 3
+    private var activeTab = 2
     private lateinit var prevName: TextView
     private lateinit var prevSub: TextView
     private lateinit var prevWm: TextView
     private lateinit var prevCall: ImageView
     private lateinit var prevWa: ImageView
     private lateinit var controlsBox: LinearLayout
-    private val tabBtns = mutableListOf<Button>()
-    private val palette = listOf(0xFFFFFF, 0xE2E8F0, 0x93C5FD, 0x080D14, 0xFDE047, 0x4ADE80, 0xF87171, 0xFB923C)
+    private val tabBtns = mutableListOf<TextView>()
+    private val palette = listOf(0xFFFFFF, 0xE2E8F0, 0x94A3B8, 0x93C5FD, 0x38BDF8, 0x4ADE80, 0xFDE047, 0xFB923C, 0xF87171, 0x080D14)
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-    private fun pill(hex: String) = GradientDrawable().apply { setColor(Color.parseColor(hex)); cornerRadius = dp(10).toFloat() }
+    private fun box(hex: String, r: Int, strokeHex: String? = null) = GradientDrawable().apply {
+        setColor(Color.parseColor(hex)); cornerRadius = dp(r).toFloat()
+        if (strokeHex != null) setStroke(dp(1), Color.parseColor(strokeHex))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.statusBarColor = Color.parseColor("#0B1120")
         style = WidgetStyle.load(this)
-        val root = LinearLayout(this).apply { orientation = 1; setBackgroundColor(Color.parseColor("#0F172A")); setPadding(dp(14), dp(36), dp(14), dp(14)) }
-        root.addView(TextView(this).apply { text = "Widget Görünüm Editörü"; setTextColor(Color.WHITE); setTextSize(2, 20f); setTypeface(null, Typeface.BOLD); setPadding(0,0,0,dp(12)) })
 
-        val prevRow = LinearLayout(this).apply { orientation = 0; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(8), 0, dp(16)) }
+        val root = LinearLayout(this).apply { orientation = 1; setBackgroundColor(Color.parseColor("#0B1120")); setPadding(dp(16), dp(36), dp(16), dp(16)) }
+
+        // Ust Baslik Bar
+        val topBar = LinearLayout(this).apply { orientation = 0; gravity = Gravity.CENTER_VERTICAL; setPadding(0, 0, 0, dp(14)) }
+        topBar.addView(TextView(this).apply { text = "←"; setTextColor(Color.parseColor("#94A3B8")); setTextSize(2, 22f); setPadding(0, 0, dp(12), 0); setOnClickListener { finish() } })
+        val titleCol = LinearLayout(this).apply { orientation = 1; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
+        titleCol.addView(TextView(this).apply { text = "Görünüm Editörü"; setTextColor(Color.WHITE); setTextSize(2, 19f); setTypeface(null, Typeface.BOLD) })
+        titleCol.addView(TextView(this).apply { text = "Değişiklikleri canlı önizle"; setTextColor(Color.parseColor("#64748B")); setTextSize(2, 12f) })
+        topBar.addView(titleCol)
+        topBar.addView(TextView(this).apply { text = "Sıfırla"; setTextColor(Color.parseColor("#94A3B8")); setTextSize(2, 12f); background = box("#1E293B", 8); setPadding(dp(10), dp(6), dp(10), dp(6)); setOnClickListener { style = WidgetStyle(); rebuildControls(); applyPreview() } })
+        root.addView(topBar)
+
+        // Onizleme Sahnesi
+        val stage = LinearLayout(this).apply { orientation = 1; background = box("#111827", 18, "#1E293B"); setPadding(dp(14), dp(14), dp(14), dp(14)) }
+        val prevRow = LinearLayout(this).apply { orientation = 0; gravity = Gravity.CENTER_VERTICAL }
         val card = FrameLayout(this).apply { layoutParams = LinearLayout.LayoutParams(0, dp(58), 1f); setBackgroundResource(R.drawable.widget_row_bg); clipToOutline = true }
         prevWm = TextView(this).apply { text = "1903"; maxLines = 1; includeFontPadding = false; setTypeface(null, Typeface.BOLD); gravity = Gravity.END or Gravity.BOTTOM; layoutParams = FrameLayout.LayoutParams(-1, -1) }
         card.addView(prevWm)
@@ -42,57 +58,71 @@ class StyleEditorActivity : AppCompatActivity() {
         prevCall = ImageView(this).apply { layoutParams = LinearLayout.LayoutParams(dp(22), dp(22)).apply { marginStart = dp(8) }; setImageResource(R.drawable.ic_call_glass) }
         fg.addView(prevCall); card.addView(fg); prevRow.addView(card)
         prevWa = ImageView(this).apply { layoutParams = LinearLayout.LayoutParams(dp(58), dp(58)).apply { marginStart = dp(8) }; setBackgroundResource(R.drawable.widget_wa_bg); scaleType = ImageView.ScaleType.FIT_CENTER; setImageResource(R.drawable.ic_whatsapp_glass) }
-        prevRow.addView(prevWa); root.addView(prevRow)
+        prevRow.addView(prevWa); stage.addView(prevRow); root.addView(stage)
 
-        val tabs = LinearLayout(this).apply { orientation = 0; setPadding(0,0,0,dp(12)) }
+        // Sekme Cubugu
+        val tabs = LinearLayout(this).apply { orientation = 0; background = box("#111827", 12, "#1E293B"); setPadding(dp(4), dp(4), dp(4), dp(4)); layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14); bottomMargin = dp(12) } }
         listOf("İsim", "No", "Filigran", "Ahize", "WP").forEachIndexed { i, t ->
-            val b = Button(this).apply { text = t; isAllCaps = false; setTextSize(2, 12f); setPadding(0,0,0,0); layoutParams = LinearLayout.LayoutParams(0, dp(38), 1f).apply { if (i>0) marginStart = dp(4) }; setOnClickListener { activeTab = i; updateTabs(); rebuildControls() } }
+            val b = TextView(this).apply { text = t; gravity = Gravity.CENTER; setTextSize(2, 12f); setTypeface(null, Typeface.BOLD); layoutParams = LinearLayout.LayoutParams(0, dp(34), 1f); setOnClickListener { activeTab = i; updateTabs(); rebuildControls() } }
             tabBtns.add(b); tabs.addView(b)
         }
         root.addView(tabs)
 
-        controlsBox = LinearLayout(this).apply { orientation = 1 }
-        root.addView(ScrollView(this).apply { layoutParams = LinearLayout.LayoutParams(-1, 0, 1f); addView(controlsBox) })
+        controlsBox = LinearLayout(this).apply { orientation = 1; setPadding(0, 0, 0, dp(12)) }
+        root.addView(ScrollView(this).apply { layoutParams = LinearLayout.LayoutParams(-1, 0, 1f); isVerticalScrollBarEnabled = false; addView(controlsBox) })
 
-        val bot = LinearLayout(this).apply { orientation = 0; setPadding(0, dp(12), 0, 0) }
-        bot.addView(Button(this).apply { text = "Sıfırla"; isAllCaps = false; setTextColor(Color.WHITE); background = pill("#334155"); layoutParams = LinearLayout.LayoutParams(0, dp(46), 1f); setOnClickListener { style = WidgetStyle(); rebuildControls(); applyPreview() } })
-        bot.addView(Button(this).apply { text = "Kaydet & Uygula"; isAllCaps = false; setTextColor(Color.WHITE); background = pill("#2563EB"); layoutParams = LinearLayout.LayoutParams(0, dp(46), 1.5f).apply { marginStart = dp(8) }; setOnClickListener { style.save(this@StyleEditorActivity); HizliAramaWidget.refreshAllWidgets(this@StyleEditorActivity); Toast.makeText(this@StyleEditorActivity, "Kaydedildi", 0).show(); finish() } })
-        root.addView(bot); setContentView(root); updateTabs(); rebuildControls(); applyPreview()
+        val saveBtn = TextView(this).apply {
+            text = "Kaydet ve Widget'a Uygula"; gravity = Gravity.CENTER; setTextColor(Color.WHITE); setTextSize(2, 14f); setTypeface(null, Typeface.BOLD)
+            background = box("#2563EB", 14); layoutParams = LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(8) }
+            setOnClickListener { style.save(this@StyleEditorActivity); HizliAramaWidget.refreshAllWidgets(this@StyleEditorActivity); Toast.makeText(this@StyleEditorActivity, "Görünüm uygulandı", 0).show(); finish() }
+        }
+        root.addView(saveBtn); setContentView(root); updateTabs(); rebuildControls(); applyPreview()
     }
-    private fun updateTabs() = tabBtns.forEachIndexed { i, b -> b.background = pill(if (i == activeTab) "#2563EB" else "#1E293B"); b.setTextColor(Color.WHITE) }
+    private fun updateTabs() = tabBtns.forEachIndexed { i, b ->
+        b.background = if (i == activeTab) box("#2563EB", 9) else null
+        b.setTextColor(if (i == activeTab) Color.WHITE else Color.parseColor("#94A3B8"))
+    }
+
+    private fun cardWrap(v: View) = LinearLayout(this).apply {
+        orientation = 1; background = box("#111827", 14, "#1E293B"); setPadding(dp(14), dp(10), dp(14), dp(10))
+        layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) }; addView(v)
+    }
 
     private fun addSwitch(lbl: String, cur: Boolean, fn: (Boolean) -> Unit) {
-        val sw = Switch(this).apply {
-            text = lbl; isChecked = cur; setTextColor(Color.WHITE); setTextSize(2, 14f); setPadding(0, dp(8), 0, dp(8))
-            setOnCheckedChangeListener { _, checked -> fn(checked); applyPreview() }
-        }
-        controlsBox.addView(sw)
+        val sw = Switch(this).apply { text = lbl; isChecked = cur; setTextColor(Color.WHITE); setTextSize(2, 14f); setOnCheckedChangeListener { _, c -> fn(c); applyPreview() } }
+        controlsBox.addView(cardWrap(sw))
     }
 
     private fun addSlider(lbl: String, min: Int, max: Int, cur: Int, u: String, fn: (Int) -> Unit) {
-        val tv = TextView(this).apply { text = "$lbl: $cur $u"; setTextColor(Color.parseColor("#CBD5E1")); setTextSize(2, 13f); setPadding(0, dp(8), 0, dp(2)) }
+        val boxIn = LinearLayout(this).apply { orientation = 1 }
+        val hdr = LinearLayout(this).apply { orientation = 0; gravity = Gravity.CENTER_VERTICAL; setPadding(0, 0, 0, dp(4)) }
+        hdr.addView(TextView(this).apply { text = lbl; setTextColor(Color.parseColor("#E2E8F0")); setTextSize(2, 13f); layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
+        val valBadge = TextView(this).apply { text = "$cur $u"; setTextColor(Color.parseColor("#60A5FA")); setTextSize(2, 12f); setTypeface(null, Typeface.BOLD); background = box("#1E293B", 6); setPadding(dp(8), dp(2), dp(8), dp(2)) }
+        hdr.addView(valBadge); boxIn.addView(hdr)
         val sb = SeekBar(this).apply {
             this.max = max - min; progress = (cur - min).coerceIn(0, max - min)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(s: SeekBar?, p: Int, f: Boolean) { val v = p + min; tv.text = "$lbl: $v $u"; fn(v); applyPreview() }
+                override fun onProgressChanged(s: SeekBar?, p: Int, f: Boolean) { val v = p + min; valBadge.text = "$v $u"; fn(v); applyPreview() }
                 override fun onStartTrackingTouch(s: SeekBar?) {}
                 override fun onStopTrackingTouch(s: SeekBar?) {}
             })
         }
-        controlsBox.addView(tv); controlsBox.addView(sb)
+        boxIn.addView(sb); controlsBox.addView(cardWrap(boxIn))
     }
 
     private fun addColors(sel: Int, fn: (Int) -> Unit) {
-        controlsBox.addView(TextView(this).apply { text = "Renk"; setTextColor(Color.parseColor("#CBD5E1")); setTextSize(2, 13f); setPadding(0, dp(10), 0, dp(6)) })
+        val boxIn = LinearLayout(this).apply { orientation = 1 }
+        boxIn.addView(TextView(this).apply { text = "Renk Paleti"; setTextColor(Color.parseColor("#E2E8F0")); setTextSize(2, 13f); setPadding(0, 0, 0, dp(8)) })
+        val scrollH = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false }
         val row = LinearLayout(this).apply { orientation = 0 }
         palette.forEach { rgb ->
             row.addView(View(this).apply {
-                layoutParams = LinearLayout.LayoutParams(dp(34), dp(34)).apply { marginEnd = dp(8) }
-                background = GradientDrawable().apply { shape = 1; setColor(Color.rgb((rgb shr 16) and 0xFF, (rgb shr 8) and 0xFF, rgb and 0xFF)); setStroke(dp(if (rgb == sel) 3 else 1), if (rgb == sel) Color.CYAN else Color.GRAY) }
+                layoutParams = LinearLayout.LayoutParams(dp(32), dp(32)).apply { marginEnd = dp(8) }
+                background = GradientDrawable().apply { shape = 1; setColor(Color.rgb((rgb shr 16) and 0xFF, (rgb shr 8) and 0xFF, rgb and 0xFF)); setStroke(dp(if (rgb == sel) 3 else 1), if (rgb == sel) Color.parseColor("#38BDF8") else Color.parseColor("#334155")) }
                 setOnClickListener { fn(rgb); rebuildControls(); applyPreview() }
             })
         }
-        controlsBox.addView(row)
+        scrollH.addView(row); boxIn.addView(scrollH); controlsBox.addView(cardWrap(boxIn))
     }
 
     private fun rebuildControls() {
@@ -139,14 +169,11 @@ class StyleEditorActivity : AppCompatActivity() {
         prevSub.setTextSize(2, style.subSize); prevSub.setTextColor(style.argb(style.subColor, style.subAlpha)); prevSub.setPadding(dp(style.subPadStart), dp(style.subPadTop), 0, 0)
         prevWm.setTextSize(2, style.wmSize); prevWm.setTextColor(style.argb(style.wmColor, style.wmAlpha)); prevWm.setPadding(0, 0, dp(style.wmPadEnd), 0)
         val lp = prevWm.layoutParams as FrameLayout.LayoutParams; lp.bottomMargin = dp(style.wmMarginBottom); prevWm.layoutParams = lp
-
         prevCall.visibility = if (style.callShow) View.VISIBLE else View.GONE
         prevCall.setColorFilter(style.argb(style.callColor, style.callAlpha))
         prevCall.layoutParams = (prevCall.layoutParams as LinearLayout.LayoutParams).apply { width = dp(style.callSize); height = dp(style.callSize) }
-
         prevWa.visibility = if (style.waShow) View.VISIBLE else View.GONE
         prevWa.setColorFilter(style.argb(style.waColor, style.waAlpha))
-        val wp = dp(((58 - style.waSize) / 2).coerceAtLeast(4))
-        prevWa.setPadding(wp, wp, wp, wp)
+        val wp = dp(((58 - style.waSize) / 2).coerceAtLeast(4)); prevWa.setPadding(wp, wp, wp, wp)
     }
 }
