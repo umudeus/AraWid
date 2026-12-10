@@ -39,9 +39,9 @@ class HizliAramaWidget : AppWidgetProvider() {
         fun updateSingleWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int) {
             val views = RemoteViews(context.packageName, R.layout.widget_layout)
             val settingsIntent = Intent(context, MainActivity::class.java).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
-            views.setOnClickPendingIntent(R.id.btnSettings, PendingIntent.getActivity(context, appWidgetId + 9000, settingsIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
-            views.setOnClickPendingIntent(R.id.btnDahiliPhoto, PendingIntent.getActivity(context, appWidgetId + 9001, buildPhotoIntent(context, ContactStore.getDahiliPhotoFile(context)), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
-            views.setOnClickPendingIntent(R.id.btnSirketPhoto, PendingIntent.getActivity(context, appWidgetId + 9002, buildPhotoIntent(context, ContactStore.getSirketPhotoFile(context)), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+            views.setOnClickPendingIntent(R.id.btnSettings, PendingIntent.getActivity(context, appWidgetId * 10000 + 9000, settingsIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+            views.setOnClickPendingIntent(R.id.btnDahiliPhoto, PendingIntent.getActivity(context, appWidgetId * 10000 + 9001, buildPhotoIntent(context, ContactStore.getDahiliPhotoFile(context)), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+            views.setOnClickPendingIntent(R.id.btnSirketPhoto, PendingIntent.getActivity(context, appWidgetId * 10000 + 9002, buildPhotoIntent(context, ContactStore.getSirketPhotoFile(context)), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
             views.removeAllViews(R.id.contactsContainer)
 
             ContactStore.getContacts(context).forEachIndexed { index, contact ->
