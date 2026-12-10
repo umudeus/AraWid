@@ -46,7 +46,15 @@ class HizliAramaWidget : AppWidgetProvider() {
 
             ContactStore.getContacts(context).forEachIndexed { index, contact ->
                 val row = RemoteViews(context.packageName, R.layout.widget_row)
+                val st = WidgetStyle.load(context); val d = context.resources.displayMetrics.density
                 row.setTextViewText(R.id.tvName, contact.name)
+                row.setTextViewTextSize(R.id.tvName, 2, st.nameSize); row.setTextColor(R.id.tvName, st.argb(st.nameColor, st.nameAlpha))
+                row.setViewPadding(R.id.tvName, (st.namePadStart*d).toInt(), (st.namePadTop*d).toInt(), 0, 0)
+                row.setTextViewTextSize(R.id.tvTargetInfo, 2, st.subSize); row.setTextColor(R.id.tvTargetInfo, st.argb(st.subColor, st.subAlpha))
+                row.setViewPadding(R.id.tvTargetInfo, (st.subPadStart*d).toInt(), (st.subPadTop*d).toInt(), 0, 0)
+                row.setTextViewTextSize(R.id.tvExtWatermark, 2, st.wmSize); row.setTextColor(R.id.tvExtWatermark, st.argb(st.wmColor, st.wmAlpha))
+                row.setViewPadding(R.id.tvExtWatermark, 0, 0, (st.wmPadEnd*d).toInt(), 0)
+                if (android.os.Build.VERSION.SDK_INT >= 31) row.setViewLayoutMargin(R.id.tvExtWatermark, RemoteViews.MARGIN_BOTTOM, st.wmMarginBottom.toFloat(), 1)
                 val extCode = contact.extCode.trim()
                 if (extCode.isNotEmpty()) {
                     row.setViewVisibility(R.id.tvExtWatermark, View.VISIBLE)

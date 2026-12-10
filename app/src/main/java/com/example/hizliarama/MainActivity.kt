@@ -62,6 +62,16 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        val edBtn = android.widget.Button(this).apply {
+            text = "🎨 Editör"; isAllCaps = false; setTextColor(android.graphics.Color.WHITE)
+            background = android.graphics.drawable.GradientDrawable().apply { setColor(android.graphics.Color.parseColor("#2563EB")); cornerRadius = 24f * resources.displayMetrics.density }
+            val p = (12 * resources.displayMetrics.density).toInt(); setPadding(p+8, p/2, p+8, p/2)
+            setOnClickListener { startActivity(android.content.Intent(this@MainActivity, StyleEditorActivity::class.java)) }
+        }
+        val lp = android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.BOTTOM or android.view.Gravity.START).apply {
+            val m = (16 * resources.displayMetrics.density).toInt(); setMargins(m, m, m, m + (24 * resources.displayMetrics.density).toInt())
+        }
+        findViewById<android.view.ViewGroup>(android.R.id.content).addView(edBtn, lp)
         if (androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.CALL_PHONE) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
             androidx.core.app.ActivityCompat.requestPermissions(this, arrayOf(android.Manifest.permission.CALL_PHONE), 101)
         }
