@@ -17,13 +17,13 @@
 
         <TextView
             android:id="@+id/tvExtWatermark"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="end|center_vertical"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end|bottom"
+            android:layout_marginBottom="-16dp"
             android:includeFontPadding="false"
             android:maxLines="1"
             android:paddingEnd="40dp"
-            android:paddingBottom="10dp"
             android:textColor="#2CE2E8F0"
             android:textSize="66sp"
             android:textStyle="bold"
