@@ -23,6 +23,7 @@
             android:includeFontPadding="false"
             android:maxLines="1"
             android:paddingEnd="40dp"
+            android:paddingBottom="10dp"
             android:textColor="#2CE2E8F0"
             android:textSize="66sp"
             android:textStyle="bold"
